@@ -1,6 +1,4 @@
-========================================================================
-FILE: src/index.js
-========================================================================
+
 const API = (token) => `https://api.telegram.org/bot${token}`;
 
 const HAPP_LINK = "happ://crypt/OGXpbVPuTgbqyxBDzFDz4BPVQNq8KYcm+h/BHVVcSrqIHpw0NgfhFZvnA2vfXidVh8gUfSfqmPNCZVi0BZFfum3soa2agmpbWnQx4gop7fW82nVXbjyasel0lWi3MBr0tvNbiGG9MlNW+5WElbcHDsMix/+AzjRZO+XcQbj3uyQ=";
@@ -13,10 +11,13 @@ async function telegram(env, method, payload) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload)
   });
+
   const result = await response.json();
+
   if (!result.ok) {
     console.error(`Telegram ${method} error:`, result);
   }
+
   return result;
 }
 
@@ -25,15 +26,24 @@ async function isSubscribed(env, userId) {
     chat_id: env.CHANNEL || "@marusayvpn",
     user_id: userId
   });
+
   if (!result.ok) return false;
+
   const member = result.result;
+
   return ["creator", "administrator", "member"].includes(member.status) ||
     (member.status === "restricted" && member.is_member === true);
 }
 
 async function sendMessage(env, chatId, text, replyMarkup) {
-  const payload = { chat_id: chatId, text, disable_web_page_preview: true };
+  const payload = {
+    chat_id: chatId,
+    text,
+    disable_web_page_preview: true
+  };
+
   if (replyMarkup) payload.reply_markup = replyMarkup;
+
   return telegram(env, "sendMessage", payload);
 }
 
@@ -50,6 +60,7 @@ function mainMenu() {
 
 async function showSubscription(env, chatId) {
   const channelUrl = env.CHANNEL_URL || "https://t.me/marusayvpn";
+
   return sendMessage(
     env,
     chatId,
@@ -82,6 +93,7 @@ async function answerCallback(env, callbackId, text, showAlert = false) {
 
 async function handleMessage(env, message) {
   if (!message?.text) return;
+
   const chatId = message.chat.id;
   const userId = message.from.id;
   const command = message.text.trim().split(/\s+/)[0].split("@")[0];
@@ -90,6 +102,7 @@ async function handleMessage(env, message) {
     if (await isSubscribed(env, userId)) {
       return showMenu(env, chatId);
     }
+
     return showSubscription(env, chatId);
   }
 }
@@ -108,6 +121,7 @@ async function handleCallback(env, query) {
       await answerCallback(env, query.id, "✅ Подписка подтверждена!");
       return showMenu(env, chatId);
     }
+
     return answerCallback(env, query.id, "❌ Сначала подпишись на канал!", true);
   }
 
@@ -204,11 +218,13 @@ export default {
 
     try {
       const update = await request.json();
+
       if (update.message) {
         await handleMessage(env, update.message);
       } else if (update.callback_query) {
         await handleCallback(env, update.callback_query);
       }
+
       return new Response("OK");
     } catch (error) {
       console.error("Update handler error:", error);
@@ -216,102 +232,3 @@ export default {
     }
   }
 };
-
-
-========================================================================
-FILE: wrangler.toml
-========================================================================
-name = "marusay-vpn-bot"
-main = "src/index.js"
-compatibility_date = "2026-12-29"
-workers_dev = true
-
-[vars]
-CHANNEL = "@marusayvpn"
-CHANNEL_URL = "https://t.me/marusayvpn"
-
-[observability]
-enabled = true
-
-
-========================================================================
-FILE: package.json
-========================================================================
-{
-  "name": "marusay-vpn-bot",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
-    "set-webhook": "node set-webhook.js"
-  },
-  "devDependencies": {
-    "wrangler": "^4.0.0"
-  }
-}
-
-
-========================================================================
-FILE: set-webhook.js
-========================================================================
-const token = process.env.BOT_TOKEN;
-const workerUrl = process.env.WORKER_URL;
-
-if (!token || !workerUrl) {
-  console.error("Укажи BOT_TOKEN и WORKER_URL.");
-  process.exit(1);
-}
-
-const url = `https://api.telegram.org/bot${token}/setWebhook`;
-const response = await fetch(url, {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({ url: workerUrl })
-});
-
-const result = await response.json();
-console.log(result);
-if (!result.ok) process.exit(1);
-
-
-========================================================================
-FILE: README.md
-========================================================================
-# Marusay VPN Bot — Cloudflare Workers
-
-## Файлы
-- `src/index.js` — код Telegram-бота (Webhook, Cloudflare Workers).
-- `wrangler.toml` — настройки Cloudflare.
-- `package.json` — команды и Wrangler.
-- `set-webhook.js` — установка Telegram webhook.
-
-## Запуск
-
-1. Установи Node.js и выполни:
-   ```bash
-   npm install
-   ```
-2. Авторизуй Wrangler:
-   ```bash
-   npx wrangler login
-   ```
-3. Добавь токен бота:
-   ```bash
-   npx wrangler secret put BOT_TOKEN
-   ```
-4. Опубликуй Worker:
-   ```bash
-   npm run deploy
-   ```
-5. Скопируй адрес Worker вида `https://marusay-vpn-bot.<твой-субдомен>.workers.dev`
-   и установи webhook:
-   ```bash
-   BOT_TOKEN="токен_бота" WORKER_URL="https://адрес-твоего-worker" node set-webhook.js
-   ```
-
-Бот должен быть администратором канала `@marusayvpn`, иначе Telegram не даст ему проверять подписку.
-
-Важно: не публикуй токен бота и конфигурационные ссылки в открытом доступе.
-
-
