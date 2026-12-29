@@ -222,7 +222,7 @@ export default {
       return new Response("Method not allowed", { status: 405 });
     }
 
-    if (!BOT_TOKEN || BOT_TOKEN === "9059174658:AAG9OGbJdZZKgEY1V3L9daGFursZZsRHNMI) {
+    if (!BOT_TOKEN || BOT_TOKEN === "9059174658:AAG9OGbJdZZKgEY1V3L9daGFursZZsRHNMI") {
       return new Response("Вставь токен в index.js", { status: 500 });
     }
 
