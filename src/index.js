@@ -2,13 +2,17 @@
 const API = (token) => `https://api.telegram.org/bot${token}`;
 
 const HAPP_LINK = "happ://crypt/OGXpbVPuTgbqyxBDzFDz4BPVQNq8KYcm+h/BHVVcSrqIHpw0NgfhFZvnA2vfXidVh8gUfSfqmPNCZVi0BZFfum3soa2agmpbWnQx4gop7fW82nVXbjyasel0lWi3MBr0tvNbiGG9MlNW+5WElbcHDsMix/+AzjRZO+XcQbj3uyQ=";
+
 const ICNY_LINK = "incy://crypt1/fatD6ZEOofvtUDWv4yN_CqQ23VM6kkjDqNi688UKtFoC16r97U2__T62iJ2i-_Tl89MxBzALG1O8cy9vn1rbbxkj-qNmCuKxJg0RTXY";
+
 const AMNEZIA_LINK = "vpn://AAABd3jaJY9Nj4IwEIbv8yu4a2BaoEATDxtXrRhcdtX9iNkD0uKSIBjAz19v62YO75NpJzPPdl73qi2yXP1C2pbnrFcLdbNG1ny2DIu2EF_7d1o7jOZyPTiqIr3Es3FTp0k0-Ll_FMl9IroRvEjZqq7TYySgNmE22nRoUYaMewEiJwR5yHLknt7EWUYD7rp-wGXkMnhdrsyg_ayhBtRFIFlvTJuGCHGuiboQH8paE2OhxuxqnhE9EMQQCGp-gXB1uCA8HR7ANlWq1W6nXVXm_2q7w_fbeDAl0-skmUbyVi6o8B2y2vR3gfHps_HJH72kxf7WaLWqai5KzlNjh8_b0MGhxbmDMKnlsSnr3uxnWtyPbBLpxJB7PiKkqu3Krld1v1DqmFXlWZkbfXgAqbJkdg#WARP 162.159";
 
 async function telegram(env, method, payload) {
   const response = await fetch(`${API(env.BOT_TOKEN)}/${method}`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json"
+    },
     body: JSON.stringify(payload)
   });
 
@@ -31,8 +35,10 @@ async function isSubscribed(env, userId) {
 
   const member = result.result;
 
-  return ["creator", "administrator", "member"].includes(member.status) ||
-    (member.status === "restricted" && member.is_member === true);
+  return (
+    ["creator", "administrator", "member"].includes(member.status) ||
+    (member.status === "restricted" && member.is_member === true)
+  );
 }
 
 async function sendMessage(env, chatId, text, replyMarkup) {
@@ -42,7 +48,9 @@ async function sendMessage(env, chatId, text, replyMarkup) {
     disable_web_page_preview: true
   };
 
-  if (replyMarkup) payload.reply_markup = replyMarkup;
+  if (replyMarkup) {
+    payload.reply_markup = replyMarkup;
+  }
 
   return telegram(env, "sendMessage", payload);
 }
@@ -96,7 +104,11 @@ async function handleMessage(env, message) {
 
   const chatId = message.chat.id;
   const userId = message.from.id;
-  const command = message.text.trim().split(/\s+/)[0].split("@")[0];
+
+  const command = message.text
+    .trim()
+    .split(/\s+/)[0]
+    .split("@")[0];
 
   if (command === "/start" || command === "/menu") {
     if (await isSubscribed(env, userId)) {
@@ -113,20 +125,41 @@ async function handleCallback(env, query) {
   const data = query.data;
 
   if (!chatId) {
-    return answerCallback(env, query.id, "Не удалось определить чат.", true);
+    return answerCallback(
+      env,
+      query.id,
+      "Не удалось определить чат.",
+      true
+    );
   }
 
   if (data === "check_sub") {
     if (await isSubscribed(env, userId)) {
-      await answerCallback(env, query.id, "✅ Подписка подтверждена!");
+      await answerCallback(
+        env,
+        query.id,
+        "✅ Подписка подтверждена!"
+      );
+
       return showMenu(env, chatId);
     }
 
-    return answerCallback(env, query.id, "❌ Сначала подпишись на канал!", true);
+    return answerCallback(
+      env,
+      query.id,
+      "❌ Сначала подпишись на канал!",
+      true
+    );
   }
 
   if (!(await isSubscribed(env, userId))) {
-    await answerCallback(env, query.id, "Сначала подпишись на канал!", true);
+    await answerCallback(
+      env,
+      query.id,
+      "Сначала подпишись на канал!",
+      true
+    );
+
     return showSubscription(env, chatId);
   }
 
@@ -136,9 +169,18 @@ async function handleCallback(env, query) {
     case "connect":
       return sendMessage(env, chatId, "🔌 Выбери тариф:", {
         inline_keyboard: [
-          [{ text: "🆓 Бесплатный — доступен", callback_data: "free" }],
-          [{ text: "💎 Платный — разрабатывается", callback_data: "paid" }],
-          [{ text: "⬅️ Назад", callback_data: "back" }]
+          [{
+            text: "🆓 Бесплатный — доступен",
+            callback_data: "free"
+          }],
+          [{
+            text: "💎 Платный — разрабатывается",
+            callback_data: "paid"
+          }],
+          [{
+            text: "⬅️ Назад",
+            callback_data: "back"
+          }]
         ]
       });
 
@@ -149,23 +191,40 @@ async function handleCallback(env, query) {
         "💎 ТАРИФЫ MARUSAY VPN\n\n🆓 Бесплатный — доступен\n\n💎 Платный — разрабатывается",
         {
           inline_keyboard: [
-            [{ text: "🆓 Бесплатный", callback_data: "free" }],
-            [{ text: "💎 Платный", callback_data: "paid" }],
-            [{ text: "⬅️ Назад", callback_data: "back" }]
+            [{
+              text: "🆓 Бесплатный",
+              callback_data: "free"
+            }],
+            [{
+              text: "💎 Платный",
+              callback_data: "paid"
+            }],
+            [{
+              text: "⬅️ Назад",
+              callback_data: "back"
+            }]
           ]
         }
       );
 
     case "free":
-      return sendMessage(env, chatId, "🆓 Бесплатный тариф выбран!\n\n📲 Выбери приложение:", {
-        inline_keyboard: [
-          [
-            { text: "HAPP", callback_data: "happ" },
-            { text: "ICNY", callback_data: "icny" }
-          ],
-          [{ text: "⬅️ Назад", callback_data: "connect" }]
-        ]
-      });
+      return sendMessage(
+        env,
+        chatId,
+        "🆓 Бесплатный тариф выбран!\n\n📲 Выбери приложение:",
+        {
+          inline_keyboard: [
+            [
+              { text: "HAPP", callback_data: "happ" },
+              { text: "ICNY", callback_data: "icny" }
+            ],
+            [{
+              text: "⬅️ Назад",
+              callback_data: "connect"
+            }]
+          ]
+        }
+      );
 
     case "paid":
       return sendMessage(
@@ -175,10 +234,18 @@ async function handleCallback(env, query) {
       );
 
     case "happ":
-      return sendMessage(env, chatId, `✅ Выбран клиент HAPP!\n\n🔗 Ссылка для подключения:\n\n${HAPP_LINK}`);
+      return sendMessage(
+        env,
+        chatId,
+        `✅ Выбран клиент HAPP!\n\n🔗 Ссылка для подключения:\n\n${HAPP_LINK}`
+      );
 
     case "icny":
-      return sendMessage(env, chatId, `✅ Выбран клиент ICNY!\n\n🔗 Ссылка для подключения:\n\n${ICNY_LINK}`);
+      return sendMessage(
+        env,
+        chatId,
+        `✅ Выбран клиент ICNY!\n\n🔗 Ссылка для подключения:\n\n${ICNY_LINK}`
+      );
 
     case "ads":
       return sendMessage(
@@ -205,15 +272,24 @@ async function handleCallback(env, query) {
 export default {
   async fetch(request, env) {
     if (request.method === "GET") {
-      return new Response("Marusay VPN Bot is running.", { status: 200 });
+      return new Response(
+        "Marusay VPN Bot is running.",
+        { status: 200 }
+      );
     }
 
     if (request.method !== "POST") {
-      return new Response("Method Not Allowed", { status: 405 });
+      return new Response(
+        "Method Not Allowed",
+        { status: 405 }
+      );
     }
 
     if (!env.BOT_TOKEN) {
-      return new Response("BOT_TOKEN secret is missing.", { status: 500 });
+      return new Response(
+        "BOT_TOKEN secret is missing.",
+        { status: 500 }
+      );
     }
 
     try {
@@ -226,9 +302,14 @@ export default {
       }
 
       return new Response("OK");
+
     } catch (error) {
       console.error("Update handler error:", error);
-      return new Response("Internal Server Error", { status: 500 });
+
+      return new Response(
+        "Internal Server Error",
+        { status: 500 }
+      );
     }
   }
 };
