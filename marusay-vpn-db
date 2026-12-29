@@ -10,7 +10,7 @@ CHANNEL_URL = "https://t.me/marusayvpn"
 [[d1_databases]]
 binding = "DB"
 database_name = "marusay-vpn-db"
-database_id = "4b73a49a-226c-4399-bcdd-47c15726b25b"
+database_id = "6a80a655-2f2c-4aea-bbaa-b382c1f06d43"
 
 [observability]
 enabled = true
