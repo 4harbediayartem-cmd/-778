@@ -8,7 +8,7 @@ const ICNY_LINK = "incy://crypt1/fatD6ZEOofvtUDWv4yN_CqQ23VM6kkjDqNi688UKtFoC16r
 const AMNEZIA_LINK = "vpn://AAABd3jaJY9Nj4IwEIbv8yu4a2BaoEATDxtXrRhcdtX9iNkD0uKSIBjAz19v62YO75NpJzPPdl73qi2yXP1C2pbnrFcLdbNG1ny2DIu2EF_7d1o7jOZyPTiqIr3Es3FTp0k0-Ll_FMl9IroRvEjZqq7TYySgNmE22nRoUYaMewEiJwR5yHLknt7EWUYD7rp-wGXkMnhdrsyg_ayhBtRFIFlvTJuGCHGuiboQH8paE2OhxuxqnhE9EMQQCGp-gXB1uCA8HR7ANlWq1W6nXVXm_2q7w_fbeDAl0-skmUbyVi6o8B2y2vR3gfHps_HJH72kxf7WaLWqai5KzlNjh8_b0MGhxbmDMKnlsSnr3uxnWtyPbBLpxJB7PiKkqu3Krld1v1DqmFXlWZkbfXgAqbJkdg#WARP 162.159";
 
 async function telegram(env, method, payload) {
-  const response = await fetch(`${API(env.BOT_TOKEN)}/${method}`, {
+  const response = await fetch(`${API(env.9059174658:AAG9OGbJdZZKgEY1V3L9daGFursZZsRHNMI)}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload)
