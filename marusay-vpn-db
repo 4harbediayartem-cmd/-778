@@ -2,15 +2,3 @@ name = "marusay-vpn-bot"
 main = "src/index.js"
 compatibility_date = "2026-12-29"
 workers_dev = true
-
-[vars]
-CHANNEL = "@marusayvpn"
-CHANNEL_URL = "https://t.me/marusayvpn"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "marusay-vpn-db"
-database_id = "6a80a655-2f2c-4aea-bbaa-b382c1f06d43"
-
-[observability]
-enabled = true
